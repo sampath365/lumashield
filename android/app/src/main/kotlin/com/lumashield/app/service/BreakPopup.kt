@@ -16,7 +16,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.lumashield.app.MainActivity
@@ -35,18 +34,19 @@ import kotlin.math.sin
  */
 object BreakPopup {
 
-    private const val AUTO_DISMISS_MS = 30_000L
-    private var view: View? = null
+    private const val AUTO_DISMISS_MS = 20_000L
+    private var scrim: View? = null
+    private var card: View? = null
     private val handler = Handler(Looper.getMainLooper())
     private var dismissRunnable: Runnable? = null
 
-    fun isShowing(): Boolean = view != null
+    fun isShowing(): Boolean = card != null
 
     fun show(context: Context): Boolean {
         val prefs = FilterPrefs(context)
         if (!prefs.breakPopup) return false
         if (!FilterSupport.canDrawOverlays(context)) return false
-        if (view != null) return true
+        if (card != null) return true
 
         val app = context.applicationContext
         val windowManager =
@@ -55,35 +55,46 @@ object BreakPopup {
         val screenWidth = app.resources.displayMetrics.widthPixels
         val cardWidth = min((screenWidth * 0.88f).toInt(), app.dp(360))
 
-        val root = FrameLayout(app).apply {
-            setBackgroundColor(Color.parseColor("#D90A1020"))
+        // Two windows: a passive scrim that never takes touches, and a compact
+        // card. A single full screen touchable window swallowed every tap on
+        // whatever the user was doing, which is what broke taps in other apps
+        // while the reminder was on screen.
+        val dim = View(app).apply {
+            setBackgroundColor(Color.parseColor("#B30A1020"))
             alpha = 0f
         }
-
-        val card = buildCard(app, cardWidth)
-        val cardParams = FrameLayout.LayoutParams(cardWidth, FrameLayout.LayoutParams.WRAP_CONTENT)
-            .apply { gravity = Gravity.CENTER }
-        root.addView(card, cardParams)
-        card.scaleX = 0.9f
-        card.scaleY = 0.9f
-        card.alpha = 0f
-
-        val params = WindowManager.LayoutParams(
+        val scrimParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             android.graphics.PixelFormat.TRANSLUCENT,
         )
 
-        return try {
-            windowManager.addView(root, params)
-            view = root
-            view?.setOnClickListener { dismiss(app) }
+        val popup = buildCard(app, cardWidth).apply {
+            scaleX = 0.9f
+            scaleY = 0.9f
+            alpha = 0f
+        }
+        val cardParams = WindowManager.LayoutParams(
+            cardWidth,
+            WindowManager.LayoutParams.WRAP_CONTENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            android.graphics.PixelFormat.TRANSLUCENT,
+        ).apply { gravity = Gravity.CENTER }
 
-            root.animate().alpha(1f).setDuration(220).start()
-            card.animate()
+        return try {
+            windowManager.addView(dim, scrimParams)
+            windowManager.addView(popup, cardParams)
+            scrim = dim
+            card = popup
+
+            dim.animate().alpha(1f).setDuration(220).start()
+            popup.animate()
                 .alpha(1f)
                 .scaleX(1f)
                 .scaleY(1f)
@@ -97,24 +108,29 @@ object BreakPopup {
             handler.postDelayed(runnable, AUTO_DISMISS_MS)
             true
         } catch (error: Exception) {
-            view = null
+            scrim = null
+            card = null
             false
         }
     }
 
     fun dismiss(context: Context) {
-        val current = view ?: return
-        view = null
+        val currentCard = card ?: return
+        val currentScrim = scrim
+        card = null
+        scrim = null
         dismissRunnable?.let { handler.removeCallbacks(it) }
         dismissRunnable = null
         val windowManager =
             context.applicationContext.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
+        fun removeAll() {
+            runCatching { windowManager?.removeView(currentCard) }
+            runCatching { currentScrim?.let { windowManager?.removeView(it) } }
+        }
         try {
-            current.animate().alpha(0f).setDuration(180).withEndAction {
-                runCatching { windowManager?.removeView(current) }
-            }.start()
+            currentCard.animate().alpha(0f).setDuration(180).withEndAction { removeAll() }.start()
         } catch (_: Exception) {
-            runCatching { windowManager?.removeView(current) }
+            removeAll()
         }
     }
 
@@ -129,7 +145,6 @@ object BreakPopup {
                 setStroke(context.dp(1), Color.parseColor("#2A3A55"))
             }
             isClickable = true
-            setOnClickListener { /* swallow taps so the app behind stays untouched */ }
         }
 
         card.addView(

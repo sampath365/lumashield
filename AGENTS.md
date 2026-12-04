@@ -68,6 +68,13 @@ a `package:flutter/material.dart` import.
   This is verified by `android/app/src/test/.../FilterConfigTest.kt`.
 * Schedule boundaries are computed by `SchedulePlanner` + `SolarCalc` and armed
   with `AlarmManager`; exact alarms degrade to inexact when not permitted.
+* The filter overlay must stay `FLAG_NOT_TOUCHABLE`. A touchable overlay window
+  swallows taps on every app underneath; that was the cause of "sometimes I
+  cannot click" reports. The break popup is two windows for the same reason: a
+  non touchable scrim plus a compact touchable card.
+* Account pickers (`com.google.android.gms`, `com.android.vending`, ...) refuse
+  input while any overlay is present, so `OverlayFilterService.tickProfiles`
+  detaches the overlay for `SIGN_IN_SURFACES`.
 * `ProtectionOrb` is a circular slider: drag handlers convert the touch angle
   into a 0-100 value and call `onStrengthChanged`. The power button inside the
   circle is a separate tap target, so dragging never toggles the filter.

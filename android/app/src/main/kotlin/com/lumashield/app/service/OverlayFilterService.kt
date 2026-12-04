@@ -38,6 +38,14 @@ import com.lumashield.app.widget.FilterWidgetProvider
 class OverlayFilterService : Service() {
 
     companion object {
+        /** Windows that refuse input while any overlay is present. */
+        private val SIGN_IN_SURFACES = listOf(
+            "com.google.android.gms",
+            "com.google.android.gsf",
+            "com.android.vending",
+            "com.google.android.apps.authenticator2",
+        )
+
         const val ACTION_START = "com.lumashield.app.action.START"
         const val ACTION_STOP = "com.lumashield.app.action.STOP"
         const val ACTION_TOGGLE = "com.lumashield.app.action.TOGGLE"
@@ -121,6 +129,7 @@ class OverlayFilterService : Service() {
     private var eyeTicker: Runnable? = null
     private var lastInteractiveAt: Long = 0L
     private var profileWatcher: Runnable? = null
+
     private var lastProfilePackage: String? = null
 
     override fun onCreate() {
@@ -343,6 +352,12 @@ class OverlayFilterService : Service() {
         if (foreground == packageName) return
         if (foreground == lastProfilePackage) return
         lastProfilePackage = foreground
+        // Account pickers and purchase sheets deliberately ignore touches while
+        // any overlay is on screen, so the filter steps aside for them.
+        if (SIGN_IN_SURFACES.any { foreground.startsWith(it) }) {
+            detachOverlay()
+            return
+        }
         val profile = prefs.profiles.firstOrNull { it.packageName == foreground }
         val base = prefs.filter
         if (profile == null) {

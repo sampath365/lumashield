@@ -72,6 +72,7 @@ LumaShield is not a medical device.
 | Category | Health & Fitness (alternative: Tools) |
 | Tags | blue light filter, eye strain, night mode, screen dimmer, eye care |
 | Contact email | msg4sampath@gmail.com |
+| Developer name | msg4sampath |
 | Website | https://lumashield.app |
 | Privacy policy URL | host `privacy-policy.md` and paste the public URL |
 

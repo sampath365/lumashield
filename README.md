@@ -1,5 +1,7 @@
 # LumaShield
 
+Author: msg4sampath · msg4sampath@gmail.com
+
 **Blue light filter and eye care for Android, with an honest iOS story.**
 
 LumaShield warms the screen to cut blue light, schedules the filter from sunset to

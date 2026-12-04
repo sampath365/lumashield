@@ -81,6 +81,14 @@ class AboutScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                const SizedBox(height: 6),
+                Text(
+                  'Author: ${AppConstants.developerName}',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: palette.accent,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ],
             ),
           ),
@@ -179,7 +187,7 @@ class AboutScreen extends StatelessWidget {
           const SizedBox(height: 16),
           Center(
             child: Text(
-              'Made for tired eyes.',
+              '© ${AppConstants.copyrightYear} ${AppConstants.developerName}',
               style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: palette.textMuted,
               ),
@@ -257,6 +265,8 @@ class PrivacyPolicyScreen extends StatelessWidget {
               context: context,
               applicationName: AppConstants.appName,
               applicationVersion: '1.0.0',
+              applicationLegalese:
+                  '© ${AppConstants.copyrightYear} ${AppConstants.developerName}',
             ),
             icon: const Icon(Icons.article_outlined, size: 16),
             label: const Text('Open source licences'),

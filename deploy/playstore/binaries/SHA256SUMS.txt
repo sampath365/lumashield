@@ -1,2 +1,2 @@
-8e266bdde4deb9d2ef807f89347514f4a656be1b042e8ea5b94ee25f0bb7d68b  LumaShield-1.0.0-release.aab
-8c981e1bd941a4627442c08e15459568e0d29cfcffd7c60b73da20f58c8a7ef7  LumaShield-1.0.0-release.apk
+19d7c440bd79677c24d480adcf48314ffa14c59924f3fd31baa19478a9c5ad34  LumaShield-1.0.0-release.aab
+d1b179ac64fa645070d3db394a43c5696ce8a0479ebd9a9f85df1ff972f69bfa  LumaShield-1.0.0-release.apk

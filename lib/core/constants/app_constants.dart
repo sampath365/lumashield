@@ -8,6 +8,8 @@ class AppConstants {
   static const String packageName = 'com.lumashield.app';
   static const String privacyUrl = 'https://lumashield.app/privacy';
   static const String supportEmail = 'msg4sampath@gmail.com';
+  static const String developerName = 'msg4sampath';
+  static const String copyrightYear = '2026';
   static const String githubUrl = 'https://github.com/lumashield/lumashield';
 
   static const int minKelvin = 1900;
